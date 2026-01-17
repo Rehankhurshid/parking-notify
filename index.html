@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Notify Car Owner</title>
+  <meta name="description" content="Quick notification to the car owner - no app needed">
+  <meta name="theme-color" content="#1a1a2e">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #ff6b6b;
+      --primary-hover: #ff5252;
+      --bg-dark: #1a1a2e;
+      --bg-card: #16213e;
+      --text-primary: #ffffff;
+      --text-secondary: #a0a0a0;
+      --success: #4ade80;
+      --border: #2d3a5a;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, var(--bg-dark) 0%, #0f0f23 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: var(--text-primary);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: 24px;
+      padding: 32px 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    select,
+    input {
+      width: 100%;
+      padding: 16px;
+      font-size: 16px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23a0a0a0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 44px;
+    }
+
+    select:focus,
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2);
+    }
+
+    input::placeholder {
+      color: var(--text-secondary);
+      opacity: 0.6;
+    }
+
+    .optional {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 400;
+      text-transform: none;
+      margin-left: 4px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 18px;
+      font-size: 17px;
+      font-weight: 600;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, #ff8787 100%);
+      color: white;
+      box-shadow: 0 8px 24px rgba(255, 107, 107, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(255, 107, 107, 0.45);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--success) 0%, #22c55e 100%);
+      box-shadow: 0 8px 24px rgba(74, 222, 128, 0.35);
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      opacity: 0.6;
+    }
+
+    /* Success overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      backdrop-filter: blur(4px);
+    }
+
+    .overlay.show {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .success-box {
+      background: var(--bg-card);
+      padding: 40px;
+      border-radius: 24px;
+      text-align: center;
+      max-width: 320px;
+      border: 1px solid var(--border);
+      animation: scaleIn 0.3s ease;
+    }
+
+    .success-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    .success-box h2 {
+      font-size: 24px;
+      margin-bottom: 8px;
+      color: var(--success);
+    }
+
+    .success-box p {
+      color: var(--text-secondary);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes scaleIn {
+      from {
+        transform: scale(0.9);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* Disable zoom on iOS */
+    @supports (-webkit-touch-callout: none) {
+
+      input,
+      select {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <div class="icon">🚗</div>
+        <h1>Need Me to Move?</h1>
+        <p class="subtitle">I'll get a notification right away.<br>No need to wait around!</p>
+      </div>
+
+      <form id="notifyForm">
+        <div class="form-group">
+          <label for="reason">What's happening?</label>
+          <select id="reason" required>
+            <option value="" disabled selected>Select a reason...</option>
+            <option value="Blocking Driveway">🚧 Blocking Driveway</option>
+            <option value="Blocking Your Car">🚙 Blocking Your Car</option>
+            <option value="Alarm Sounding">🔊 Alarm Sounding</option>
+            <option value="Lights On">💡 Lights On</option>
+            <option value="Other">❓ Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="callback">
+            Your Number <span class="optional">(optional, if you want a call back)</span>
+          </label>
+          <input type="tel" id="callback" placeholder="e.g. 0300-1234567" autocomplete="tel">
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submitBtn">
+          <span>🔔</span>
+          <span>Notify Owner</span>
+        </button>
+      </form>
+
+      <div class="footer">
+        Your privacy is protected. Only the car owner receives this.
+      </div>
+    </div>
+  </div>
+
+  <!-- Success overlay -->
+  <div class="overlay" id="overlay">
+    <div class="success-box">
+      <div class="success-icon">✅</div>
+      <h2>Message Sent!</h2>
+      <p>The owner has been notified and will be there soon. Thanks for your patience!</p>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================
+    // 🔧 PASTE YOUR APPS SCRIPT WEB APP URL HERE
+    // =====================================================
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzSS2Gpn7KGFyYxW_XKQVOfr_ibYCcTF-GHqmBOrT6_nn3jz9F6k4JNRoE6rrC2ePmX6g/exec';
+
+    const form = document.getElementById('notifyForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const overlay = document.getElementById('overlay');
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      // Get form values
+      const reason = document.getElementById('reason').value;
+      const callback = document.getElementById('callback').value;
+
+      // Show loading state
+      submitBtn.innerHTML = '<span>⏳</span><span>Sending...</span>';
+      submitBtn.disabled = true;
+
+      try {
+        // Send to Apps Script
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors', // Required for Apps Script
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason, callback })
+        });
+
+        // Show success (no-cors means we can't read response, but it worked)
+        submitBtn.innerHTML = '<span>✓</span><span>Sent!</span>';
+        submitBtn.classList.remove('btn-primary');
+        submitBtn.classList.add('btn-success');
+        overlay.classList.add('show');
+
+      } catch (error) {
+        // Show error
+        submitBtn.innerHTML = '<span>❌</span><span>Failed - Try Again</span>';
+        submitBtn.disabled = false;
+        console.error('Error:', error);
+      }
+    });
+
+    // Close overlay on tap
+    overlay.addEventListener('click', function () {
+      overlay.classList.remove('show');
+    });
+  </script>
+</body>
+
+</html>
